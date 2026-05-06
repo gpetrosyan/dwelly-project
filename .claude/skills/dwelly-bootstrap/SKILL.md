@@ -1,0 +1,44 @@
+---
+name: dwelly-bootstrap
+description: Use during Phase 1 (Bootstrap) — verifies that Docker Desktop, Claude Code, gh, gcloud, git, and Node 24 are installed and authed. Provides copy-paste install/auth commands when something is missing.
+---
+
+# Dwelly Bootstrap
+
+The user is non-technical. Speak in plain language. Never run install commands silently — always show the command and ask the user to confirm.
+
+## Checklist
+
+For each item, run the check; if it fails, give the user the EXACT install/auth command for macOS (the user's platform).
+
+| What                 | Check                                                                                                                                                                        | If missing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Docker Desktop       | `docker info >/dev/null 2>&1 && docker info \| grep -q 'Server Version'`                                                                                                     | Tell user to install Docker Desktop from https://www.docker.com/products/docker-desktop/ and start it. Do not proceed until `docker info` succeeds.                                                                                                                                                                                                                                                                                                                                                                                    |
+| Claude Code          | (already installed — we're running in it) <!-- soft-probe-ok: agent file is read by Claude Code; presence is tautological -->                                                | n/a                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `superpowers` plugin | `grep -q '"superpowers@claude-plugins-official"' ~/.claude/plugins/installed_plugins.json && ! grep -q '"superpowers-extended-cc@' ~/.claude/plugins/installed_plugins.json` | If `~/.claude/plugins/installed_plugins.json` is missing or the original key is absent: tell the user to run `/plugin install superpowers@claude-plugins-official` in a standalone Claude Code CLI session (`/plugin` is unavailable in restricted local-agent-mode), then fully quit + reopen Claude Desktop. If the fork key `"superpowers-extended-cc@` is present: tell the user to run `/plugin uninstall superpowers-extended-cc@superpowers-extended-cc-marketplace` first. Both conditions must hold; otherwise BLOCK Phase 1. |
+| gh CLI               | `gh --version`                                                                                                                                                               | `brew install gh`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| gh auth              | `gh auth status`                                                                                                                                                             | `gh auth login` (interactive)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| gcloud               | `gcloud --version`                                                                                                                                                           | `brew install --cask google-cloud-sdk`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| gcloud auth          | `gcloud auth list --filter='status:ACTIVE' --format='value(account)' \| grep -q .` AND `gcloud auth application-default print-access-token >/dev/null 2>&1`                  | `gcloud auth login` and `gcloud auth application-default login`. The first command exits 0 only if at least one ACTIVE account is set. The second confirms ADC is configured (BigQuery uses ADC).                                                                                                                                                                                                                                                                                                                                      |
+| git                  | `git --version`                                                                                                                                                              | comes with macOS Xcode CLT — run `xcode-select --install`                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Node 24              | `node -v \| grep -q '^v24\.'`                                                                                                                                                | `brew install node@24 && brew link --force --overwrite node@24`                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+
+## After all green
+
+Update `.dwelly/state.yml`:
+
+```yaml
+bootstrap:
+  docker_desktop: ok
+  claude_code: ok
+  superpowers_plugin: ok
+  gh: ok
+  gcloud: ok
+  git: ok
+  node24: ok
+  checked_at: "<ISO timestamp>"
+phase: configure
+phase_started_at: "<ISO timestamp>"
+```
+
+Tell the user: "Bootstrap done. Next we'll connect Google Cloud and BigQuery."

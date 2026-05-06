@@ -1,0 +1,40 @@
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --target=runtime
+      - -t
+      - gcr.io/$PROJECT_ID/dwelly-vibe-app:$SHORT_SHA
+      - -t
+      - gcr.io/$PROJECT_ID/dwelly-vibe-app:latest
+      - .
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: [push, --all-tags, gcr.io/$PROJECT_ID/dwelly-vibe-app]
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - dwelly-vibe-app
+      - --image=gcr.io/$PROJECT_ID/dwelly-vibe-app:$SHORT_SHA
+      - --region=${_REGION}
+      - --platform=managed
+      - --allow-unauthenticated
+      - --add-cloudsql-instances=${_CLOUDSQL_INSTANCE}
+      - --update-secrets=DWELLY_API_TOKEN=dwelly-api-token:latest
+      - --set-env-vars=NODE_ENV=production,PROJECT_ID=$PROJECT_ID,REGION=${_REGION},BIGQUERY_DATASET=${_BQ_DATASET},DWELLY_API_BASE_URL=${_DWELLY_API_BASE_URL},DATABASE_URL=${_DATABASE_URL}
+
+substitutions:
+  _REGION: europe-west1
+  _CLOUDSQL_INSTANCE: ""
+  _BQ_DATASET: ""
+  _DWELLY_API_BASE_URL: ""
+  _DATABASE_URL: ""
+
+options:
+  logging: CLOUD_LOGGING_ONLY

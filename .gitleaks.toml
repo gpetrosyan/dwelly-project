@@ -1,0 +1,31 @@
+title = "Dwelly Vibe Starter Gitleaks Config"
+
+[extend]
+useDefault = true
+
+# Strict AWS access key rule that also catches the canonical example key.
+# The default aws-access-token rule allowlists AKIAIOSFODNN7EXAMPLE (Amazon's
+# own documentation key). This rule has no allowlist, so it catches everything
+# including that example key in source/test code — useful for self-testing
+# the gate (see Task 2 verify step in the plan).
+#
+# Entropy threshold is intentionally absent (the design goal is "maximally
+# strict on this prefix"). False positives from legit-looking but synthetic
+# AKIA-prefixed strings in code should be silenced inline with `# gitleaks:allow`
+# or path-allowlisted in the [allowlist] block below.
+[[rules]]
+id = "aws-access-token-strict"
+description = "AWS Access Key (including known example keys, no allowlist)"
+regex = '''(?:^|[\s=:'"])(A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16}(?:$|[\s'"])'''
+tags = ["cloud", "aws"]
+
+# Repo-wide allowlist: documentation files that legitimately reference example
+# AWS keys (plan, spec, tasks-tracker artifacts). The intent of the strict rule
+# is to catch leaks in src/ and config — not to red-flag prose documentation
+# describing what the gate catches.
+[allowlist]
+description = "Allow AKIA references in design docs and plan/spec files"
+paths = [
+  '''docs/superpowers/.*''',
+  '''README\.md''',
+]

@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: dwelly
+      POSTGRES_PASSWORD: dwelly
+      POSTGRES_DB: dwelly
+    ports: ["5432:5432"]
+    volumes: [pg-data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dwelly -d dwelly"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      target: dev
+    environment:
+      DATABASE_URL: postgres://dwelly:dwelly@postgres:5432/dwelly
+      PROJECT_ID: ${PROJECT_ID:-local-project}
+      REGION: ${REGION:-europe-west1}
+      BIGQUERY_DATASET: ${BIGQUERY_DATASET:-datamarts}
+      DWELLY_API_BASE_URL: ${DWELLY_API_BASE_URL:-https://api.example.com}
+      DWELLY_API_TOKEN: ${DWELLY_API_TOKEN:-dev-token}
+      GOOGLE_APPLICATION_CREDENTIALS: /gcp/adc.json
+    volumes:
+      - ./src:/app/src
+      - ./index.html:/app/index.html
+      - ./vite.config.ts:/app/vite.config.ts
+      - ~/.config/gcloud/application_default_credentials.json:/gcp/adc.json:ro
+    ports: ["8080:8080", "5173:5173"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pg-data:

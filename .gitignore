@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+*.log
+.DS_Store
+playwright-report/
+test-results/
+
+# IDE
+.idea/
+.vscode/
+
+# Subagent-driven dev artifacts (per-fork progress tracker, don't propagate)
+*.tasks.json

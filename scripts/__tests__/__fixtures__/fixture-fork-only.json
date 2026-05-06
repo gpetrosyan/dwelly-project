@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "plugins": {
+    "superpowers-extended-cc@superpowers-extended-cc-marketplace": [
+      { "scope": "user", "version": "5.2.8" }
+    ]
+  }
+}

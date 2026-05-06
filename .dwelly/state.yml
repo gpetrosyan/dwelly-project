@@ -1,0 +1,57 @@
+version: 1
+project:
+  name: dwelly-vibe-starter
+  created_at: "2026-05-04T00:00:00Z"
+  template_ref: vibecoding-team/dwelly-vibe-starter@v0.1.0
+
+phase: bootstrap
+phase_started_at: "2026-05-04T00:00:00Z"
+
+bootstrap:
+  docker_desktop: unknown
+  claude_code: unknown
+  superpowers_plugin: unknown
+  gh: unknown
+  gcloud: unknown
+  git: unknown
+  node24: unknown
+  checked_at: ""
+
+configure:
+  gcp_project_id: ""
+  region: europe-west1
+  bigquery:
+    dataset: ""
+    granted_roles: []
+  dwelly_api:
+    base_url: ""
+    scopes: []
+    token_secret_ref: ""
+  postgres:
+    cloud_sql_instance: ""
+    schema_initialized: false
+  smoke_test_passed: false
+
+current_task:
+  id: ""
+  title: ""
+  description: ""
+  branch: ""
+  design_approved: false
+  build_complete: false
+  review_passed: false
+  deployed_at: null
+
+history: []
+
+deploy:
+  service_name: ""
+  service_url: ""
+  cloud_build_trigger_id: ""
+  last_revision: ""
+  last_deployed_at: ""
+
+invariants:
+  coverage_min: 80
+  no_secrets_in_repo: true
+  all_tests_pass: true

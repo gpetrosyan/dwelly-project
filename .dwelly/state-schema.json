@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["version", "project", "phase"],
+  "properties": {
+    "version": { "const": 1 },
+    "phase": {
+      "enum": ["bootstrap", "configure", "describe-task", "build", "verify", "deploy", "iterate"]
+    },
+    "phase_started_at": { "type": "string" },
+    "project": {
+      "type": "object",
+      "required": ["name", "created_at", "template_ref"],
+      "properties": {
+        "name": { "type": "string" },
+        "created_at": { "type": "string" },
+        "template_ref": { "type": "string" }
+      }
+    },
+    "bootstrap": {
+      "type": "object",
+      "properties": {
+        "docker_desktop": { "enum": ["ok", "missing", "error", "unknown"] },
+        "claude_code": { "enum": ["ok", "missing", "error", "unknown"] },
+        "superpowers_plugin": { "enum": ["ok", "missing", "error", "unknown"] },
+        "gh": { "enum": ["ok", "missing", "unauthed", "error", "unknown"] },
+        "gcloud": { "enum": ["ok", "missing", "unauthed", "error", "unknown"] },
+        "git": { "enum": ["ok", "missing", "unconfigured", "unknown"] },
+        "node24": { "enum": ["ok", "missing", "wrong_version", "unknown"] },
+        "checked_at": { "type": "string" }
+      }
+    },
+    "configure": { "type": "object" },
+    "current_task": { "type": "object" },
+    "history": { "type": "array" },
+    "deploy": { "type": "object" },
+    "invariants": { "type": "object" }
+  }
+}
